@@ -131,6 +131,7 @@ ol.clues li{margin-bottom:4px}
 .sl{height:44px;border:2px solid var(--ink);display:grid;place-items:center;font:700 22px "Courier Prime",monospace;background:#fff}
 .sl.fix{background:#f4f3ef}
 .sg{border-top:2px solid var(--red);text-align:center;font-size:13px;font-weight:700;padding-top:4px;margin-top:2px}
+.solved{background:#e3f1e6;border:2px solid var(--ok);color:var(--ok);font-weight:700;padding:10px 14px;margin:14px 0}
 .cal button.door.adminopen{background:#e9e6de;border:1px dashed #8d887d}
 </style>
 
@@ -216,9 +217,9 @@ function mount(el,i,live){
   if(day.letter)fp=day.at_find&&!open
     ?`<div class="fp"><div class="fpl q">?</div><small><b>Fingerabdruck</b><br>liegt am Fundort. Dort sichern.</small></div>`
     :needs?`<div class="fp"><div class="fpl q">?</div><small><b>Fingerabdruck</b><br>wird gesichert, sobald das Rätsel gelöst ist.</small></div>`
-    :`<div class="fp"><div class="fpl">${day.letter}</div><small><b>Fingerabdruck gesichert</b><br>Auf Blatt 2 eintragen.</small></div>`;
-  const solveBox=day.solve?(solved
-    ?`<p class="msg"><b>Gelöst.</b></p>`
+    :`<div class="fp"><div class="fpl">${day.letter}</div><small><b style="color:var(--ok)">✓ Fingerabdruck gesichert</b><br>Auf Blatt 2 eintragen.</small></div>`;
+  const solveBox=(isCross&&solved&&!day.solve)?`<div class="solved">✓ Gelöst</div>`:day.solve?(solved
+    ?`<div class="solved">✓ Gelöst</div>`
     :`<form class="code" data-solve><input id="${px}solve" placeholder="Deine Lösung" autocomplete="off" autocapitalize="characters"><button>Prüfen</button></form><div class="msg" data-smsg></div>`):"";
   const code=day.code?(open
     ?`<div class="unlocked">${blocksHTML(day.code.blocks,px)}</div>`
