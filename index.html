@@ -120,6 +120,13 @@ ol.clues li{margin-bottom:4px}
 .msheet{max-width:620px;margin:0 auto}
 .mbar{display:flex;justify-content:space-between;align-items:center;color:#e9e6de;font-size:14px;margin-bottom:10px}
 .mbar button{margin:0;background:var(--paper);color:var(--ink)}
+.fps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px 5px;margin-top:4px}
+.fpb{text-align:center}
+.fpb div{height:42px;border:1.5px solid #e9e6de;background:#2a2925;color:var(--ink);font-family:"Special Elite",monospace;font-size:24px;display:grid;place-items:center}
+.fpb.got div{background:var(--paper)}
+.fpb.new div{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(1.5);background:var(--yel)}100%{transform:scale(1)}}
+.fpb span{display:block;font-size:11px;letter-spacing:-.03em;color:#c9c4b8;margin-top:3px;white-space:nowrap}
 .cal button.door.adminopen{background:#e9e6de;border:1px dashed #8d887d}
 </style>
 
@@ -131,6 +138,8 @@ ol.clues li{margin-bottom:4px}
     <h2>Beweismittel 1 bis 24</h2>
     <ul class="cal" id="cal"></ul>
     <div class="calmsg" id="calMsg" aria-live="polite"></div>
+    <h2 style="margin-top:22px">Gesicherte Fingerabdrücke</h2>
+    <div class="fps" id="fps"></div>
   </section>
   <div class="foot">Weitergabe an Dritte untersagt</div>
 </div>
@@ -212,6 +221,7 @@ function mount(el,i,live){
     <div class="label"><div class="num">${nr(i)}</div>
     <div class="meta"><b>${fmt(day.d)}2026</b><br>Fundort: ${day.fund}<br>Sachbearbeitung: KOKin Milli</div></div>
     <div class="body"><h1>${day.title}</h1>${blocksHTML(day.blocks,px)}${solveBox}${code}${fp}</div>`;
+  drawFps();
   if(isCross&&solved)el.querySelectorAll(".grid td.c").forEach(td=>{td.querySelector("input").value=td.dataset.a;td.classList.add("good");});
   wire(el,i,live);
 }
@@ -291,6 +301,25 @@ $("mClose").onclick=closeModal;
 modal.onclick=e=>{if(e.target===modal)closeModal();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});
 
+const view={upto:-1};
+const shown=new Set();
+function earned(i){
+  const d=D.days[i];
+  if(!d.letter||i>view.upto)return false;
+  if(d.at_find&&store.get("oa-code-"+d.d)!=="1")return false;
+  if((d.solve||d.blocks.some(b=>b[0]==="cross"))&&store.get("oa-solve-"+d.d)!=="1")return false;
+  return true;
+}
+function drawFps(){
+  const el=$("fps");if(!el)return;
+  el.innerHTML=D.days.map((d,i)=>{
+    if(!d.letter)return "";
+    const got=earned(i),isNew=got&&shown.size&&!shown.has(i);
+    if(got)shown.add(i);
+    return `<div class="fpb${got?" got":""}${isNew?" new":""}"><div>${got?d.letter:""}</div><span>${+d.d.slice(8,10)}.12.</span></div>`;
+  }).join("");
+  if(!shown.size)shown.add(-1);
+}
 function start(){
   let today=berlinToday();
   const h=location.hash.slice(1);
@@ -301,6 +330,7 @@ function start(){
   const first=D.days[0].d,last=D.days[D.days.length-1].d;
   const idx=D.days.findIndex(x=>x.d===today);
   const upto=today<first?-1:today>last?D.days.length-1:idx;
+  view.upto=upto;shown.clear();
   bag.classList.remove("covered");
   if(today<first){
     bag.innerHTML=`<div class="seal">BEWEISMITTEL · VERSIEGELT</div><div class="body lock"><p>Dieses Säckchen ist als Beweismittel registriert.</p><div class="big">Noch versiegelt</div><p>Erste Öffnung: <b>Di 01.12., ab ${D.hour} Uhr</b>.</p></div>`;
@@ -316,6 +346,7 @@ function start(){
     if(i===idx){window.scrollTo({top:0,behavior:"smooth"});return;}
     if(i>upto&&!admin){calMsg.textContent=`Beweismittel ${i+1} ist versiegelt bis ${fmt(D.days[i].d)}, ${D.hour} Uhr.`;return;}
     calMsg.textContent="";openModal(i);};
+  drawFps();
 }
 drawAdmin();
 start();
