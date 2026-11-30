@@ -202,9 +202,10 @@ function blocksHTML(bl,px){
 /* Ein Türchen in einen Container zeichnen. live = heutiges Türchen oben */
 function mount(el,i,live){
   const day=D.days[i],px=(el===mbag?"m":"t")+i+"-";
-  const open=day.code&&store.get("oa-code-"+day.d)==="1";
+  const past=isPast(i);
+  const open=day.code&&(past||store.get("oa-code-"+day.d)==="1");
   const isCross=day.blocks.some(b=>b[0]==="cross");
-  const solved=store.get("oa-solve-"+day.d)==="1";
+  const solved=past||store.get("oa-solve-"+day.d)==="1";
   const needs=(day.solve||isCross)&&!solved;
   let fp="";
   if(day.letter)fp=day.at_find&&!open
@@ -301,11 +302,14 @@ $("mClose").onclick=closeModal;
 modal.onclick=e=>{if(e.target===modal)closeModal();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeModal();});
 
-const view={upto:-1};
+const view={upto:-1,past:0};
+/* Alles vor dem heutigen Tag gilt automatisch als gelöst */
+const isPast=i=>i<view.past;
 const shown=new Set();
 function earned(i){
   const d=D.days[i];
   if(!d.letter||i>view.upto)return false;
+  if(isPast(i))return true;
   if(d.at_find&&store.get("oa-code-"+d.d)!=="1")return false;
   if((d.solve||d.blocks.some(b=>b[0]==="cross"))&&store.get("oa-solve-"+d.d)!=="1")return false;
   return true;
@@ -330,7 +334,7 @@ function start(){
   const first=D.days[0].d,last=D.days[D.days.length-1].d;
   const idx=D.days.findIndex(x=>x.d===today);
   const upto=today<first?-1:today>last?D.days.length-1:idx;
-  view.upto=upto;shown.clear();
+  view.upto=upto;view.past=today<first?0:today>last?D.days.length:idx;shown.clear();
   bag.classList.remove("covered");
   if(today<first){
     bag.innerHTML=`<div class="seal">BEWEISMITTEL · VERSIEGELT</div><div class="body lock"><p>Dieses Säckchen ist als Beweismittel registriert.</p><div class="big">Noch versiegelt</div><p>Erste Öffnung: <b>Di 01.12., ab ${D.hour} Uhr</b>.</p></div>`;
