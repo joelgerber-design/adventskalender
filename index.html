@@ -135,6 +135,9 @@ ol.clues li{margin-bottom:4px}
 .fword{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0 12px}
 .fcell{width:37px;text-align:center}
 .fcell div{height:38px;border:2px solid var(--ink);display:grid;place-items:center;font:700 18px "Courier Prime",monospace;background:#fff}
+.fcell div input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 18px "Courier Prime",monospace;text-transform:uppercase;color:var(--ink);padding:0}
+.fcell div.good{background:#cfe8d6}
+.fcell div.bad{background:#f6d5d2}
 .fcell span{display:block;font-size:11px;letter-spacing:-.04em;margin-top:2px;white-space:nowrap}
 .fcell span.s{font-size:14px;font-weight:700}
 .polaroid{background:#fff;padding:12px 12px 6px;margin:26px auto 12px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.28);transform:rotate(-2deg);border:1px solid #e3e1dc}
@@ -231,11 +234,11 @@ function finalHTML(f,px){
   const ok=past||store.get("oa-solve-f2")==="1";
   let k=0;
   const rows=[3,5,4,5].map(n=>{let r="";for(let j=0;j<n;j++,k++){const dt=f.order[k],sh=f.shifts[k];
-    r+=`<div class="fcell sh"><div>${ok?f.s2[k]:""}</div><span>${+dt}.12</span><span class="s">${sh>0?"+"+sh:sh<0?"−"+(-sh):"0"}</span></div>`;}
+    r+=`<div class="fcell sh"><div data-a="${f.s2[k]}">${ok?f.s2[k]:`<input id="${px}fc${k}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Buchstabe ${k+1}">`}</div><span>${+dt}.12</span><span class="s">${sh>0?"+"+sh:sh<0?"−"+(-sh):"0"}</span></div>`;}
     return `<div class="fword">${r}</div>`;}).join("");
   let h=`<p>Nimm deine Fingerabdrücke von Blatt 2 in dieser Reihenfolge. Verschiebe jeden Buchstaben im Alphabet um die Zahl darunter: Plus heißt vorwärts, minus rückwärts. Beispiel: A +2 = C.</p>${rows}`;
   h+=ok?`<div class="solved">✓ Gelöst</div><div class="clue">ICH LIEBE DICH, MILLI.</div><p>Das habe ich dir die ganze Zeit gesagt, Buchstabe für Buchstabe.</p><figure class="polaroid"><img src="beweisfoto.jpg" alt="Beweisfoto von euch beiden"><figcaption>Beweisfoto · Fall abgeschlossen</figcaption></figure>`
-       :`<form class="code" data-f2><input id="${px}f2" placeholder="Das Geständnis" autocomplete="off" autocapitalize="characters"><button>Prüfen</button></form><div class="msg" data-f2msg></div>`;
+       :`<button class="ghost" type="button" data-f2check>Geständnis prüfen</button><div class="msg" data-f2msg></div>`;
   return h;
 }
 function mount(el,i,live){
@@ -287,6 +290,11 @@ function wire(el,i,live){
   const fin=(day.blocks.find(b=>b[0]==="final")||[])[1];
   if(f1)f1.onsubmit=e=>{e.preventDefault();if(norm(f1.querySelector("input").value)===fin.s1){store.set("oa-solve-f1","1");mount(el,i,live);}else el.querySelector("[data-f1msg]").textContent="Noch nicht. Prüf die Reihenfolge.";};
   if(f2)f2.onsubmit=e=>{e.preventDefault();if(norm(f2.querySelector("input").value)===fin.s2){store.set("oa-solve-f2","1");mount(el,i,live);}else el.querySelector("[data-f2msg]").textContent="Noch nicht. Prüf die Verschiebungen.";};
+  const fins=[...el.querySelectorAll(".fcell input")];
+  fins.forEach((inp,n)=>inp.addEventListener("input",()=>{inp.value=inp.value.toUpperCase().slice(-1);inp.parentElement.classList.remove("good","bad");if(inp.value&&fins[n+1])fins[n+1].focus();}));
+  const fc=el.querySelector("[data-f2check]");
+  if(fc)fc.onclick=()=>{let all=true;fins.forEach(inp=>{const good=norm(inp.value)===inp.parentElement.dataset.a;inp.parentElement.classList.toggle("good",good);inp.parentElement.classList.toggle("bad",!!inp.value&&!good);if(!good)all=false;});
+    if(all){store.set("oa-solve-f2","1");mount(el,i,live);}else el.querySelector("[data-f2msg]").textContent="Noch nicht ganz. Prüf die markierten Kästchen.";};
   const s=el.querySelector("form[data-sent]");
   if(s)s.onsubmit=e=>{e.preventDefault();const v=norm(s.querySelector("input").value);
     const goal=day.blocks.find(b=>b[0]==="sentence")[1];
