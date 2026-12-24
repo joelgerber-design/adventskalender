@@ -256,11 +256,12 @@ function finalHTML(f,px){
 /* Lösung 3: sieben Fingerabdrücke nur umsortieren */
 function step3(px){
   const ok=isPast(D.days.length-1)||store.get("oa-solve-f4")==="1";
-  const dates=["15","07","21","17","09","23","04"],ans="SCHMUCK";
-  const chips=dates.map(d=>`<div class="fcell"><div></div><span>${+d}.12</span></div>`).join("");
-  const boxes=[...ans].map((c,k)=>`<div class="fcell"><div data-a="${c}">${ok?c:`<input data-step="c" id="${px}c${k}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Buchstabe ${k+1}">`}</div></div>`).join("");
-  let h=`<div class="fstep"><p><b>Lösung 3</b></p><p>Diese sieben Fingerabdrücke gehören zusammen. Hier wird nichts verschoben, nur umsortiert:</p><div class="fword">${chips}</div><p>In die richtige Reihenfolge gebracht ergeben sie:</p><div class="fword">${boxes}</div>`;
-  h+=ok?`<div class="solved">✓ SCHMUCK</div><div class="box">Den gibt es zum <b>Valentinstag</b>.</div>`
+  const dates=["17", "22", "02", "07", "21", "08", "23", "03", "01", "10", "04", "09", "11", "15", "14"],ans="SCHMUCKIMDETAIL";
+  const chips=dates.map(d=>`${+d}.12.`).join(" · ");
+  let k0=0;
+  const boxes=[7,2,6].map(n=>{let r="";for(let j=0;j<n;j++,k0++){const k=k0,c=ans[k];r+=`<div class="fcell"><div data-a="${c}">${ok?c:`<input data-step="c" id="${px}c${k}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Buchstabe ${k+1}">`}</div></div>`;}return `<div class="fword">${r}</div>`;}).join("");
+  let h=`<div class="fstep"><p><b>Lösung 3</b></p><p>Diese 15 Fingerabdrücke gehören zusammen. Hier wird nichts verschoben, nur umsortiert:</p><div class="box" style="font-weight:700;line-height:1.7">${chips}</div><p>In die richtige Reihenfolge gebracht ergeben sie (7 · 2 · 6):</p>${boxes}`;
+  h+=ok?`<div class="solved">✓ SCHMUCK IM DETAIL</div>`
        :`<button class="ghost" type="button" data-fcheck="f4">Prüfen</button><div class="msg" data-fmsg></div>`;
   return h+`</div>`;
 }
