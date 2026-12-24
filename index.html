@@ -251,7 +251,18 @@ function finalHTML(f,px){
   h+=`<div class="solved">✓ Gelöst</div><div class="clue">ICH LIEBE DICH, MILLI.</div><figure class="polaroid"><img src="beweisfoto.jpg" alt="Foto von euch beiden"><figcaption>Ich freue mich schon auf die nächsten schönen Momente&nbsp;mit&nbsp;dir</figcaption></figure>`;
   h+=`<div class="fstep"><p><b>Lösung 2</b></p><p>Noch ein Beweismittel. Dieselben Fingerabdrücke, neue Zahlen. ${howto}</p>${rows([4,3,10],f.shifts3,f.s3,ok2,"b")}`;
   if(!ok2)return h+`<button class="ghost" type="button" data-fcheck="f3">Beweismittel prüfen</button><div class="msg" data-fmsg></div></div>`;
-  return h+`<div class="solved">✓ ZEIT ZUM ENTSPANNEN</div><div class="voucher"><img data-voucher alt="Gutschein für eine Nacken- und Rückenmassage"><a class="btn" data-vdl download="Gutschein-Massage.png">Gutschein speichern</a><p class="note">Klappt das Speichern nicht: Bild gedrückt halten und „Zu Fotos hinzufügen“ wählen.</p></div><div class="box"><b>PS:</b> Es gibt noch eine dritte Lösung. Die gibt es aber erst zum Valentinstag.</div></div>`;
+  return h+`<div class="solved">✓ ZEIT ZUM ENTSPANNEN</div><div class="voucher"><img data-voucher alt="Gutschein für eine Nacken- und Rückenmassage"><a class="btn" data-vdl download="Gutschein-Massage.png">Gutschein speichern</a><p class="note">Klappt das Speichern nicht: Bild gedrückt halten und „Zu Fotos hinzufügen“ wählen.</p></div></div>`+step3(px);
+}
+/* Lösung 3: sieben Fingerabdrücke nur umsortieren */
+function step3(px){
+  const ok=isPast(D.days.length-1)||store.get("oa-solve-f4")==="1";
+  const dates=["15","07","21","17","09","23","04"],ans="SCHMUCK";
+  const chips=dates.map(d=>`<div class="fcell"><div></div><span>${+d}.12</span></div>`).join("");
+  const boxes=[...ans].map((c,k)=>`<div class="fcell"><div data-a="${c}">${ok?c:`<input data-step="c" id="${px}c${k}" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Buchstabe ${k+1}">`}</div></div>`).join("");
+  let h=`<div class="fstep"><p><b>Lösung 3</b></p><p>Diese sieben Fingerabdrücke gehören zusammen. Hier wird nichts verschoben, nur umsortiert:</p><div class="fword">${chips}</div><p>In die richtige Reihenfolge gebracht ergeben sie:</p><div class="fword">${boxes}</div>`;
+  h+=ok?`<div class="solved">✓ SCHMUCK</div><div class="box">Den gibt es zum <b>Valentinstag</b>.</div>`
+       :`<button class="ghost" type="button" data-fcheck="f4">Prüfen</button><div class="msg" data-fmsg></div>`;
+  return h+`</div>`;
 }
 /* Gutschein als Bild zeichnen */
 async function drawVoucher(){
